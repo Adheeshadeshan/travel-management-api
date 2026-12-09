@@ -344,7 +344,7 @@ All services run on free tiers. Limits change over time, so check each provider 
 | [travel-management-web](https://github.com/Adheeshadeshan/travel-management-web) | Next.js staff/admin portal |
 | [travel-management-mobile](https://github.com/Adheeshadeshan/travel-management-mobile) | Expo customer app |
 
-- **Branching:** GitHub Flow. `main` is protected and always deployable; work happens on short-lived branches named after the Linear issue, for example `feature/CHA-12-scaffold-api`.
+- **Branching:** GitHub Flow. `main` is protected and always deployable; work happens on short-lived branches named after the Linear issue, for example `feature/cha-12-api-scaffold-clean-architecture-solution` (copied from Linear).
 - **Commits:** Conventional Commits (`feat(auth): add refresh token rotation (CHA-42)`), squash-merged.
 - **Project management:** Linear. Every change starts from a Linear issue with acceptance criteria; Linear moves issues automatically as branches and pull requests progress.
 - **Releases:** semantic version tags (`v0.3.0`). Each repo deploys independently.
