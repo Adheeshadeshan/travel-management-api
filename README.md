@@ -38,7 +38,7 @@ Setup instructions will be added when the solution is scaffolded (Phase 2).
 
 ## Project management
 
-Work is planned and tracked in Linear. Every branch and pull request references a Linear issue, for example `feature/CHA-12-scaffold-api`.
+Work is planned and tracked in Linear. Every branch and pull request references a Linear issue, for example `feature/cha-12-scaffold-api`.
 
 ## License
 
