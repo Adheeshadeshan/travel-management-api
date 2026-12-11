@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TravelManagement.Api/TravelManagement.Api.csproj" />
+    <Project Path="src/TravelManagement.Application/TravelManagement.Application.csproj" />
+    <Project Path="src/TravelManagement.Domain/TravelManagement.Domain.csproj" />
+    <Project Path="src/TravelManagement.Infrastructure/TravelManagement.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TravelManagement.Api.IntegrationTests/TravelManagement.Api.IntegrationTests.csproj" />
+    <Project Path="tests/TravelManagement.Application.UnitTests/TravelManagement.Application.UnitTests.csproj" />
+    <Project Path="tests/TravelManagement.Domain.UnitTests/TravelManagement.Domain.UnitTests.csproj" />
+  </Folder>
+</Solution>

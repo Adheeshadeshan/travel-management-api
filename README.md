@@ -4,7 +4,7 @@ Backend API for the **Travel Management Platform**, a multi-tenant SaaS that hel
 
 Built with **ASP.NET Core (.NET 10)**, **Clean Architecture**, **Entity Framework Core** and **PostgreSQL (Neon)**.
 
-> **Status:** Phase 1 – Planning & Architecture. Application code starts in Phase 2.
+> **Status:** Phase 2 – Development environment setup.
 
 ## Platform repositories
 
@@ -34,7 +34,46 @@ Built with **ASP.NET Core (.NET 10)**, **Clean Architecture**, **Entity Framewor
 
 ## Getting started
 
-Setup instructions will be added when the solution is scaffolded (Phase 2).
+### Prerequisites
+
+| Tool | Version |
+|---|---|
+| [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | 10.0 (pinned in [`global.json`](global.json)) |
+| Git | any recent version |
+
+Docker is needed later for integration tests against a real PostgreSQL container (Phase 3).
+
+### Build, run and test
+
+```bash
+git clone https://github.com/Adheeshadeshan/travel-management-api.git
+cd travel-management-api
+
+dotnet build                                   # zero warnings allowed (warnings are errors)
+dotnet test                                    # all test projects
+dotnet run --project src/TravelManagement.Api  # http://localhost:5080
+```
+
+Code coverage: `dotnet test -- --coverage --coverage-output-format cobertura`.
+
+### Solution structure
+
+```
+TravelManagement.slnx
+├── src/
+│   ├── TravelManagement.Domain/           Entities and business rules (no dependencies)
+│   ├── TravelManagement.Application/      Use cases, DTOs, validation, interfaces
+│   ├── TravelManagement.Infrastructure/   EF Core, identity, storage, external services
+│   └── TravelManagement.Api/              Minimal API endpoints and composition root
+└── tests/
+    ├── TravelManagement.Domain.UnitTests/
+    ├── TravelManagement.Application.UnitTests/
+    └── TravelManagement.Api.IntegrationTests/
+```
+
+Build settings shared by all projects live in [`Directory.Build.props`](Directory.Build.props); every NuGet version is declared once in [`Directory.Packages.props`](Directory.Packages.props) (central package management). Tests use xUnit v3 on Microsoft.Testing.Platform, with Shouldly and NSubstitute.
+
+Architecture tests enforce the dependency rule: Domain references only .NET base libraries, and Application never references Infrastructure, ASP.NET Core or EF Core.
 
 ## Project management
 
