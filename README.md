@@ -56,6 +56,61 @@ dotnet run --project src/TravelManagement.Api  # http://localhost:5080
 
 Code coverage: `dotnet test -- --coverage --coverage-output-format cobertura`.
 
+### Database (Neon)
+
+The database is a Neon PostgreSQL project (`travel-management`, region `aws-ap-southeast-1`, Free plan) with two branches:
+
+| Neon branch | Used for |
+|---|---|
+| `main` | Production |
+| `dev` | Local development |
+
+Each branch has two roles:
+
+| Role | Used by | Privileges |
+|---|---|---|
+| `neondb_owner` | EF Core migrations only | Owns the schema |
+| `travel_app` | The running API | Read/write rows only (`SELECT`, `INSERT`, `UPDATE`, `DELETE`); cannot change the schema |
+
+The API uses the **pooled** endpoint (host contains `-pooler`). Migrations use the **direct** endpoint, because schema changes need a session-level connection that a connection pooler can't provide.
+
+#### Configuration keys
+
+| Key | Value |
+|---|---|
+| `ConnectionStrings:Default` | Pooled connection string for the `travel_app` role |
+| `ConnectionStrings:Migrations` | Direct connection string for the `neondb_owner` role |
+
+Format (Npgsql):
+
+```text
+Host=<endpoint>-pooler.<region>.aws.neon.tech;Database=neondb;Username=travel_app;Password=<password>;SSL Mode=Require;Channel Binding=Require
+```
+
+> **Never commit connection strings or passwords.** Locally they live in .NET user secrets (outside the repo). In CI and hosting they are environment secrets. As environment variables, the keys become `ConnectionStrings__Default` and `ConnectionStrings__Migrations`.
+
+#### Set the local secrets
+
+Get the values from the Neon console (**Connect** → branch `dev` → choose the role → toggle **Connection pooling**). Then run:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Default" "<pooled travel_app connection string>" --project src/TravelManagement.Api
+dotnet user-secrets set "ConnectionStrings:Migrations" "<direct neondb_owner connection string>" --project src/TravelManagement.Api
+dotnet user-secrets list --project src/TravelManagement.Api   # check (prints values, so don't share the output)
+```
+
+User secrets are stored in `%APPDATA%\Microsoft\UserSecrets\travel-management-api\secrets.json` (Windows) or `~/.microsoft/usersecrets/travel-management-api/secrets.json` (macOS/Linux).
+
+#### The `travel_app` role
+
+The `travel_app` role was created with SQL instead of the Neon console. Roles created through the Neon console or API get `neon_superuser` membership, which is far more than the app needs. To reset its password (for example on `main` before deploying), run this in the Neon SQL editor on that branch:
+
+```sql
+ALTER ROLE travel_app PASSWORD '<new strong password>';
+```
+
+On `main`, `travel_app` has no password yet, so it can't sign in. A password is set when the API is first deployed.
+
 ### Solution structure
 
 ```
