@@ -40,6 +40,10 @@ Built with **ASP.NET Core (.NET 10)**, **Clean Architecture**, **Entity Framewor
 |---|---|
 | [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | 10.0 (pinned in [`global.json`](global.json)) |
 | Git | any recent version |
+| [Node.js](https://nodejs.org/) | 26 (LTS) — for the web and mobile repos |
+| [pnpm](https://pnpm.io/) | 12.29 — for the web and mobile repos |
+| [GitHub CLI](https://cli.github.com/) | any recent version (optional) |
+| [Android Studio](https://developer.android.com/studio) | 2026.2 or later — Android emulator for the mobile app |
 
 Docker is needed later for integration tests against a real PostgreSQL container (Phase 3).
 
