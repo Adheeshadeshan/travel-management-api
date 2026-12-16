@@ -6,12 +6,29 @@ const string ServiceName = "Travel Management API";
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Allowed browser origins for CORS, per environment (see appsettings*.json).
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy
+            .WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseCors();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
