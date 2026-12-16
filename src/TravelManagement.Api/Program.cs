@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Scalar.AspNetCore;
 using TravelManagement.Application;
 using TravelManagement.Infrastructure;
 
@@ -22,6 +23,9 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Generates the OpenAPI document that describes every endpoint.
+builder.Services.AddOpenApi();
+
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration);
@@ -29,6 +33,13 @@ builder.Services
 var app = builder.Build();
 
 app.UseCors();
+
+// API docs are for developers only: never expose them in Production.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();              // GET /openapi/v1.json
+    app.MapScalarApiReference();   // GET /scalar
+}
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
@@ -50,7 +61,9 @@ api.MapGet("/system/info", (IWebHostEnvironment environment) =>
     TypedResults.Ok(new SystemInfo(
         Name: ServiceName,
         Version: version,
-        Environment: environment.EnvironmentName)));
+        Environment: environment.EnvironmentName)))
+    .WithName("GetSystemInfo")
+    .WithTags("System");
 
 app.MapGet("/", () => TypedResults.Ok(new ServiceInfo(ServiceName)))
     .ExcludeFromDescription();
