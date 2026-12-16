@@ -1,11 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace TravelManagement.Api.IntegrationTests;
 
-public sealed class RootEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class RootEndpointTests(ApiFactory factory)
+    : IClassFixture<ApiFactory>
 {
     private sealed record ServiceInfoResponse(string Name);
 
