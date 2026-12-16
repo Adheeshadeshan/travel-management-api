@@ -29,7 +29,7 @@ public static class DependencyInjection
         }
 
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
-
+        services.AddHealthChecks().AddDbContextCheck<AppDbContext>(name: "database", tags: ["ready"]);
 
         return services;
     }
