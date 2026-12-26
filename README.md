@@ -40,12 +40,11 @@ Built with **ASP.NET Core (.NET 10)**, **Clean Architecture**, **Entity Framewor
 |---|---|
 | [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | 10.0 (pinned in [`global.json`](global.json)) |
 | Git | any recent version |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | any recent version — see [Running integration tests](#running-integration-tests) |
 | [Node.js](https://nodejs.org/) | 26 (LTS) — for the web and mobile repos |
 | [pnpm](https://pnpm.io/) | 12.29 — for the web and mobile repos |
 | [GitHub CLI](https://cli.github.com/) | any recent version (optional) |
 | [Android Studio](https://developer.android.com/studio) | 2026.2 or later — Android emulator for the mobile app |
-
-Docker is needed later for integration tests against a real PostgreSQL container (Phase 3).
 
 ### Build, run and test
 
@@ -114,6 +113,39 @@ ALTER ROLE travel_app PASSWORD '<new strong password>';
 ```
 
 On `main`, `travel_app` has no password yet, so it can't sign in. A password is set when the API is first deployed.
+
+### Running integration tests
+
+From Phase 3, the integration tests run against a real PostgreSQL 18 database in a throwaway container, started by [Testcontainers](https://dotnet.testcontainers.org/). They never touch Neon. This needs a container runtime on your machine. The current tests host the API in memory and run without one.
+
+#### Install Docker Desktop
+
+1. Install [Docker Desktop](https://docs.docker.com/desktop/). On Windows, use the WSL 2 backend.
+2. Start it and wait until it reports that the engine is running. It must be running whenever you run the container-based tests.
+
+Testcontainers finds Docker Desktop by itself, so no environment variables are needed.
+
+> **Check the licence on a company laptop.** Docker Desktop is free for personal use, education and small businesses (under 250 employees and under $10M revenue). Larger companies need a paid plan. Podman Desktop and Docker Engine inside WSL 2 are free alternatives, but this project isn't tested with them. Both may need `DOCKER_HOST` set, and Podman may also need `TESTCONTAINERS_RYUK_DISABLED=true`.
+
+#### Check that it works
+
+```bash
+docker run --rm hello-world   # prints "Hello from Docker!"
+
+docker run -d --rm --name pg-check -e POSTGRES_PASSWORD=test -p 5433:5432 postgres:18
+docker exec pg-check psql -h localhost -U postgres -c "select version();"   # prints PostgreSQL 18.x
+docker stop pg-check          # also removes the container
+```
+
+If `psql` can't connect, PostgreSQL is still starting: wait a few seconds and run that line again. Port 5433 avoids a clash with a PostgreSQL server already installed on 5432.
+
+#### Run the tests
+
+```bash
+dotnet test --project tests/TravelManagement.Api.IntegrationTests
+```
+
+CI needs no setup, because GitHub's Ubuntu runners include Docker.
 
 ### Solution structure
 
