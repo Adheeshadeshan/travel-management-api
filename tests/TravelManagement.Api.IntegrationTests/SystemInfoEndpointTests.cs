@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 
 namespace TravelManagement.Api.IntegrationTests;
 
-public sealed class SystemInfoEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class SystemInfoEndpointTests(ApiFactory factory)
 {
     private sealed record SystemInfoResponse(string Name, string Version, string Environment);
 

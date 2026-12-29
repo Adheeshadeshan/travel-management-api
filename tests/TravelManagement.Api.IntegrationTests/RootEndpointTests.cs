@@ -4,7 +4,6 @@ using System.Net.Http.Json;
 namespace TravelManagement.Api.IntegrationTests;
 
 public sealed class RootEndpointTests(ApiFactory factory)
-    : IClassFixture<ApiFactory>
 {
     private sealed record ServiceInfoResponse(string Name);
 
