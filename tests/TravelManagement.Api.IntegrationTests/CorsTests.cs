@@ -1,6 +1,6 @@
 namespace TravelManagement.Api.IntegrationTests;
 
-public sealed class CorsTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class CorsTests(ApiFactory factory)
 {
     private const string AllowOriginHeader = "Access-Control-Allow-Origin";
 

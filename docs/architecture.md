@@ -328,7 +328,7 @@ All services run on free tiers. Limits change over time, so check each provider 
 
 | | Local | Pull request preview | Production |
 |---|---|---|---|
-| Database | Neon `dev` branch | Neon branch created per PR (integration tests) | Neon `main` branch |
+| Database | Neon `dev` branch | Throwaway PostgreSQL container in CI (Testcontainers) | Neon `main` branch |
 | API | `dotnet run` | CI only | Render |
 | Web | `pnpm dev` | Vercel preview deployment | Vercel |
 | Mobile | Expo dev server | EAS preview build (on demand) | EAS production build |

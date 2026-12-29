@@ -146,12 +146,12 @@ New tables need no `GRANT` statements. Default privileges give `travel_app` read
 
 ### Running integration tests
 
-From Phase 3, the integration tests run against a real PostgreSQL 18 database in a throwaway container, started by [Testcontainers](https://dotnet.testcontainers.org/). They never touch Neon. This needs a container runtime on your machine. The current tests host the API in memory and run without one.
+The integration tests run against a real PostgreSQL 18 database in a throwaway container, started by [Testcontainers](https://dotnet.testcontainers.org/). They never touch Neon and need no connection strings, but they do need a container runtime on your machine. The unit tests run without one.
 
 #### Install Docker Desktop
 
 1. Install [Docker Desktop](https://docs.docker.com/desktop/). On Windows, use the WSL 2 backend.
-2. Start it and wait until it reports that the engine is running. It must be running whenever you run the container-based tests.
+2. Start it and wait until it reports that the engine is running. It must be running whenever you run `dotnet test` for the whole solution or for the integration tests.
 
 Testcontainers finds Docker Desktop by itself, so no environment variables are needed.
 
@@ -175,7 +175,16 @@ If `psql` can't connect, PostgreSQL is still starting: wait a few seconds and ru
 dotnet test --project tests/TravelManagement.Api.IntegrationTests
 ```
 
+The first run also downloads the PostgreSQL image. If the tests fail with a message that Docker isn't running or is misconfigured, start Docker Desktop and try again.
+
 CI needs no setup, because GitHub's Ubuntu runners include Docker.
+
+#### How the tests use the database
+
+- `ApiFactory` starts one container per test run, applies the migrations, and points the API at it. All test classes share it, and the container is removed at the end.
+- Tests that use the database inherit from `DatabaseTest`. Before each test, [Respawn](https://github.com/jbogard/Respawn) deletes all rows, so no test sees another test's data.
+- The integration tests run one at a time, because they share one database.
+- The tests connect as the container's admin user, not as `travel_app`, so they don't check database privileges.
 
 ### Solution structure
 
