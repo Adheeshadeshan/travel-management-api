@@ -28,3 +28,4 @@ Closes CHA-
 - [ ] Documentation updated (README, docs/, ADR) where needed
 - [ ] No secrets, credentials or personal data committed
 - [ ] Tenant isolation considered for any data access change
+- [ ] After merging: delete the local branch
