@@ -114,6 +114,36 @@ ALTER ROLE travel_app PASSWORD '<new strong password>';
 
 On `main`, `travel_app` has no password yet, so it can't sign in. A password is set when the API is first deployed.
 
+#### Migrations
+
+The database schema is defined in code with EF Core. Entity configurations live in `Infrastructure/Persistence/Configurations` and migrations in `Infrastructure/Persistence/Migrations`.
+
+Migrations never run when the app starts; apply them yourself with the commands below. `dotnet ef` uses `ConnectionStrings:Migrations` (direct endpoint, `neondb_owner`), and the running API uses only `ConnectionStrings:Default`.
+
+Install the pinned `dotnet-ef` version once after cloning:
+
+```bash
+dotnet tool restore
+```
+
+**Add a migration** after changing an entity or its configuration:
+
+```bash
+dotnet ef migrations add <Name> --project src/TravelManagement.Infrastructure --output-dir Persistence/Migrations
+```
+
+Read the generated file before applying it. If something is wrong, run `dotnet ef migrations remove --project src/TravelManagement.Infrastructure`, fix the entity or configuration, and add the migration again. Never edit or remove a migration that has already been applied to a shared database; add a new one instead.
+
+**Apply migrations** to Neon `dev` (first check that your `Migrations` secret points to the `dev` branch):
+
+```bash
+dotnet ef database update --project src/TravelManagement.Infrastructure
+```
+
+On an empty database, the first run may log `Failed executing DbCommand` for `__EFMigrationsHistory`. This is harmless if the command ends with `Done.`
+
+New tables need no `GRANT` statements. Default privileges give `travel_app` read and write access to every table that `neondb_owner` creates, so always run migrations as `neondb_owner`.
+
 ### Running integration tests
 
 From Phase 3, the integration tests run against a real PostgreSQL 18 database in a throwaway container, started by [Testcontainers](https://dotnet.testcontainers.org/). They never touch Neon. This needs a container runtime on your machine. The current tests host the API in memory and run without one.
@@ -159,6 +189,7 @@ TravelManagement.slnx
 └── tests/
     ├── TravelManagement.Domain.UnitTests/
     ├── TravelManagement.Application.UnitTests/
+    ├── TravelManagement.Infrastructure.UnitTests/
     └── TravelManagement.Api.IntegrationTests/
 ```
 
