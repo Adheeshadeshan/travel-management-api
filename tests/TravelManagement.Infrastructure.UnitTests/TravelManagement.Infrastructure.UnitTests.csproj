@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TravelManagement.Infrastructure\TravelManagement.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

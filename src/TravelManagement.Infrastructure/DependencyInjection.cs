@@ -28,7 +28,8 @@ public static class DependencyInjection
                 "--project src/TravelManagement.Api' (see README).");
         }
 
-        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<AppDbContext>(options => options.UseAppDatabase(connectionString));
+
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>(name: "database", tags: ["ready"]);
 
         return services;
