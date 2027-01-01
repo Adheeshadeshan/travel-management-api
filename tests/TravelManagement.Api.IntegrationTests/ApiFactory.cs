@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Respawn;
 using Testcontainers.PostgreSql;
+using TravelManagement.Application.Abstractions;
 using TravelManagement.Infrastructure.Persistence;
 
 namespace TravelManagement.Api.IntegrationTests;
@@ -20,6 +22,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18").Build();
 
     private Respawner? _respawner;
+
+    public TestClock Clock { get; } = new();
+
+    public TestCurrentUser CurrentUser { get; } = new();
 
     /// <summary>Runs once, before the first test.</summary>
     public async ValueTask InitializeAsync()
@@ -56,6 +62,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", _database.GetConnectionString());
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<TimeProvider>(Clock);
+            services.AddSingleton<ICurrentUser>(CurrentUser);
+        });
     }
 
     private async Task<NpgsqlConnection> OpenConnectionAsync()

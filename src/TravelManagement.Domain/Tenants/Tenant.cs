@@ -2,7 +2,7 @@ using TravelManagement.Domain.Common;
 
 namespace TravelManagement.Domain.Tenants;
 
-public sealed class Tenant : Entity
+public sealed class Tenant : Entity, IAuditable, ISoftDeletable
 {
     public const int NameMaxLength = 200;
     public const int SlugMaxLength = 63;
@@ -29,4 +29,10 @@ public sealed class Tenant : Entity
     public string DefaultCurrency { get; private set; }
     public string TimeZone { get; private set; }
     public string Settings { get; private set; } = "{ }";
+    public DateTimeOffset CreatedAt { get; private set; }
+    public Guid? CreatedBy { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
+    public Guid? UpdatedBy { get; private set; }
+    public bool IsDeleted { get; private set; }
+    public DateTimeOffset? DeletedAt { get; private set; }
 }
