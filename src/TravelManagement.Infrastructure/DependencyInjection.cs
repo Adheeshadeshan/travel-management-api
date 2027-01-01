@@ -2,6 +2,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using TravelManagement.Infrastructure.Persistence;
+using TravelManagement.Application.Abstractions;
+using TravelManagement.Infrastructure.Identity;
+using TravelManagement.Infrastructure.Persistence.Interceptors;
 
 namespace TravelManagement.Infrastructure;
 
@@ -28,7 +31,13 @@ public static class DependencyInjection
                 "--project src/TravelManagement.Api' (see README).");
         }
 
-        services.AddDbContext<AppDbContext>(options => options.UseAppDatabase(connectionString));
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<ICurrentUser, AnonymousCurrentUser>();
+        services.AddScoped<AuditInterceptor>();
+
+        services.AddDbContext<AppDbContext>((provider, options) => options
+            .UseAppDatabase(connectionString)
+            .AddInterceptors(provider.GetRequiredService<AuditInterceptor>()));
 
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>(name: "database", tags: ["ready"]);
 

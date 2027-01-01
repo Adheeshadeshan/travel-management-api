@@ -9,7 +9,12 @@ public abstract class DatabaseTest(ApiFactory factory) : IAsyncLifetime
     protected ApiFactory Factory { get; } = factory;
 
     /// <summary>Runs before every test.</summary>
-    public async ValueTask InitializeAsync() => await Factory.ResetDatabaseAsync();
+    public async ValueTask InitializeAsync()
+    {
+        Factory.Clock.Now = TestClock.Start;
+        Factory.CurrentUser.UserId = null;
+        await Factory.ResetDatabaseAsync();
+    }
 
     public ValueTask DisposeAsync()
     {

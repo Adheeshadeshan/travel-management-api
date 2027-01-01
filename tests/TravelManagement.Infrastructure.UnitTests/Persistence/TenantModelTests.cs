@@ -25,7 +25,10 @@ public sealed class TenantModelTests
         var columns = tenant.GetProperties().Select(property => property.GetColumnName());
 
         columns.ShouldBe(
-            ["id", "name", "slug", "status", "plan", "default_currency", "time_zone", "settings", "xmin"],
+            [
+                "id", "name", "slug", "status", "plan", "default_currency", "time_zone", "settings",
+                "created_at", "created_by", "updated_at", "updated_by", "is_deleted", "deleted_at", "xmin",
+            ],
             ignoreOrder: true);
     }
 
